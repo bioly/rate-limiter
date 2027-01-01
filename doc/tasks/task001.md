@@ -4,7 +4,7 @@
 - **Tech stack:** [tech-stack.md](../tech-stack.md)
 - **Rules:** R8 Strategy supplied at construction, R10 Replaceable, monotonic clock
 - **Depends on:** task000
-- **Status:** todo
+- **Status:** done
 
 ## Goal
 Define the public shape of the library: a limiter that delegates every decision to a strategy supplied at construction, a decision result, and a clock abstraction.
@@ -26,10 +26,10 @@ Define the public shape of the library: a limiter that delegates every decision 
 The token-bucket part of R8's first example ("behaves as Rules 1–3") is verified in task003 and task004.
 
 ## Progress
-- **Completed:** –
+- **Completed:** 2027-01-01
 
 | # | Acceptance item | Red | Green |
 |---|---|---|---|
-| 1 | R8: custom allow-all strategy decides; limiter unchanged | [ ] | [ ] |
-| 2 | R8: strategy fixed at construction, no swap on a live limiter | [ ] | [ ] |
-| 3 | R10: fake clock advances without real waiting | [ ] | [ ] |
+| 1 | R8: custom allow-all strategy decides; limiter unchanged | [x] | [x] |
+| 2 | R8: strategy fixed at construction, no swap on a live limiter | [x] | [x] |
+| 3 | R10: fake clock advances without real waiting | [x] | [x] |
