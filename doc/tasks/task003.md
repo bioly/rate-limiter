@@ -10,7 +10,7 @@
 Implement the token bucket strategy without refill: buckets start full, each allowed request takes one token, and a request is rejected when less than one whole token is left.
 
 ## Scope
-- In: bucket created full on first sight of a key, consumption, rejection, rejections that don't change state.
+- In: `TokenBucketStrategy` built from a `RateLimit` (task002), bucket created full on first sight of a key, consumption, rejection, rejections that don't change state.
 - Out: refill over time (task004), remaining/retry-after values (task005), concurrency (task007).
 
 ## Acceptance (spec examples → tests)

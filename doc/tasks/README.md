@@ -38,7 +38,7 @@ No production code is written without a failing test first. Work one item at a t
 |---|---|---|---|---|---|
 | [task000](task000.md) | Project scaffold | rate-limiter (enabler) | – | – | done |
 | [task001](task001.md) | Core contract: limiter, strategy, decision, clock | rate-limiter | R8, R10 | task000 | done |
-| [task002](task002.md) | Configuration & input validation | rate-limiter | R9, R4 (missing key) | task001 | todo |
+| [task002](task002.md) | Configuration & input validation | rate-limiter | R9, R4 (missing key) | task001 | done |
 | [task003](task003.md) | Token bucket: consume and reject | rate-limiter | R1, R2, R5 | task002 | todo |
 | [task004](task004.md) | Token bucket: continuous refill with cap | rate-limiter | R3, R10 | task003 | todo |
 | [task005](task005.md) | Decision details: remaining & retry-after | rate-limiter | R6 | task004 | todo |

@@ -1,18 +1,23 @@
 package com.example.ratelimiter.core;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.time.Duration;
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * The limiter delegates every decision to the strategy it was created with.
  *
- * <p>Task: {@code doc/tasks/task001.md}. Spec: rate-limiter R8, R10.
+ * <p>Tasks: {@code doc/tasks/task001.md} (R8, R10), {@code doc/tasks/task002.md} (R9, R4).
  */
 class RateLimiterTest {
 
@@ -134,5 +139,49 @@ class RateLimiterTest {
         long second = system.nanoTime();
 
         assertThat(second).isGreaterThanOrEqualTo(first);
+    }
+
+    // --- R9: refuse invalid configuration -------------------------------------------------
+
+    @Test
+    void the_one_where_a_missing_strategy_is_refused() {
+        // Failing in the constructor ("fail fast") surfaces the mistake at startup, with a clear
+        // message, instead of as a NullPointerException on the first real request hours later.
+        assertThatThrownBy(() -> new RateLimiter(null, FROZEN_CLOCK))
+                .isInstanceOf(NullPointerException.class)
+                .hasMessageContaining("strategy");
+    }
+
+    @Test
+    void the_one_where_a_missing_clock_is_refused() {
+        assertThatThrownBy(() -> new RateLimiter((key, nowNanos) -> Decision.allowed(0), null))
+                .isInstanceOf(NullPointerException.class)
+                .hasMessageContaining("clock");
+    }
+
+    // --- R4 counter-example: a missing key is invalid input ---------------------------------
+
+    // @NullSource adds a null case next to the @ValueSource strings. A blank key counts as missing:
+    // otherwise every caller sending an empty header would share one "" bucket.
+    @ParameterizedTest(name = "key [{0}] is refused")
+    @NullSource
+    @ValueSource(strings = {"", "   ", "\t"})
+    void the_one_where_a_request_with_a_missing_key_is_refused_and_not_counted(String missingKey) {
+        // AtomicInteger here is just a mutable counter a lambda can update, not about threads.
+        AtomicInteger strategyCalls = new AtomicInteger();
+        RateLimiter limiter = new RateLimiter((key, nowNanos) -> {
+            strategyCalls.incrementAndGet();
+            return Decision.allowed(0);
+        }, FROZEN_CLOCK);
+
+        // IllegalArgumentException (not NPE) even for null: the key comes from the *caller's*
+        // request, so it is invalid input rather than a programming error. The HTTP layer
+        // will turn this exception into 400 Bad Request (task008).
+        assertThatThrownBy(() -> limiter.tryAcquire(missingKey))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("key");
+
+        // "Not counted": the strategy was never asked, so no bucket was touched or created.
+        assertThat(strategyCalls).hasValue(0);
     }
 }
