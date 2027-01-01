@@ -2,9 +2,9 @@
 
 - **Spec:** [rate-limiter](../specs/rate-limiter.md)
 - **Tech stack:** [tech-stack.md](../tech-stack.md)
-- **Rules:** R1 Allow while at least one whole token, R2 Reject when less than one whole token, R5 Rejected requests consume nothing
+- **Rules:** R1 Allow while at least one whole token, R2 Reject when less than one whole token (R5 moved to task004)
 - **Depends on:** task002
-- **Status:** todo
+- **Status:** done
 
 ## Goal
 Implement the token bucket strategy without refill: buckets start full, each allowed request takes one token, and a request is rejected when less than one whole token is left.
@@ -23,15 +23,19 @@ Implement the token bucket strategy without refill: buckets start full, each all
 | 9 | Allowed (10th, last token) |
 | 10 | Rejected |
 
-- R5 Example: 50 rejected requests leave the bucket state unchanged (full scenario with elapsed time is completed in task004).
+- R5 Example: moved to task004. Without refill, a bucket that wrongly goes negative on rejections behaves exactly like one that stays at 0 (both reject), so the rule is only observable once tokens return over time. The code already leaves the bucket untouched on rejection.
 
 ## Progress
-- **Completed:** –
+- **Completed:** 2027-01-01
 
 | # | Acceptance item | Red | Green |
 |---|---|---|---|
-| 1 | R1: 3rd quick request under 10/min allowed | [ ] | [ ] |
-| 2 | R1: unseen key starts full, first request allowed | [ ] | [ ] |
-| 3 | R2: 10th request (last token) allowed | [ ] | [ ] |
-| 4 | R2: 11th request rejected | [ ] | [ ] |
-| 5 | R5: rejected requests leave state unchanged | [ ] | [ ] |
+| 1 | R1: 3rd quick request under 10/min allowed | [x] | [x] |
+| 2 | R1: unseen key starts full, first request allowed | [x] | [x] |
+| 3 | R2: 10th request (last token) allowed | [x] | [x] |
+| 4 | R2: 11th request rejected | [x] | [x] |
+| 5 | R5: rejected requests leave state unchanged → moved to task004 | – | – |
+
+## Notes
+- Items 1 and 3 passed against the "allow everything" first version, so they had no natural red. Their red was shown with deliberate bugs instead: `tokens > 1` (off by one) failed item 3; a bucket starting with 2 tokens failed item 1.
+- Deliberate gaps, each driven by a later task's failing test: one bucket for all keys (task006), no refill (task004), retry-after placeholder (task005), not thread-safe (task007).
