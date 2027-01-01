@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+      Inheriting from the Spring Boot parent gives us tested, mutually compatible
+      versions of every Spring/JUnit/AssertJ artifact (the "BOM"), plus sensible
+      plugin defaults. That is why the dependencies below declare no <version>.
+    -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.2.1</version>
+        <relativePath/> <!-- always resolve the parent from the repository, not ../pom.xml -->
+    </parent>
+
+    <groupId>com.example</groupId>
+    <artifactId>rate-limiter</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>rate-limiter</name>
+    <description>Simple pluggable rate limiter with a Spring Boot HTTP demo</description>
+
+    <properties>
+        <!-- The parent turns this single property into compiler release=25. -->
+        <java.version>25</java.version>
+    </properties>
+
+    <dependencies>
+        <!--
+          Spring Boot 4 split the old all-in-one "starter-web" into focused modules:
+          starter-webmvc = Spring MVC + embedded Tomcat + Jackson.
+          Only the web package uses it; core must stay framework-free (guard test).
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+
+        <!--
+          Test-only: JUnit 5, AssertJ, Mockito, Spring Boot Test and MockMvc support.
+          <scope>test</scope> keeps all of it out of the runnable application jar.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Adds "spring-boot:run" and repackages the jar into an executable fat jar. -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

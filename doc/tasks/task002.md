@@ -1,0 +1,38 @@
+# Task 002: Configuration & input validation
+
+- **Spec:** [rate-limiter](../specs/rate-limiter.md)
+- **Tech stack:** [tech-stack.md](../tech-stack.md)
+- **Rules:** R9 Refuse invalid configuration, R4 counter-example (missing key)
+- **Depends on:** task001
+- **Status:** todo
+
+## Goal
+Refuse invalid configuration when the limiter is created, and refuse requests that have no client key.
+
+## Scope
+- In: validation of capacity, period, strategy at creation; validation of the key on each request.
+- Out: behaviour of valid requests.
+
+## Acceptance (spec examples → tests)
+| Capacity | Period | Strategy | Outcome |
+|---|---|---|---|
+| 0 or less | 1 min | token bucket | Refused |
+| 10 | 0 or less | token bucket | Refused |
+| 10 | 1 min | missing | Refused |
+| 1 | 1 s | token bucket | Valid (exactly 1 request per second) |
+
+- R4 Counter-example: a request with a missing key is refused as invalid input and is not counted against any shared "unknown" client.
+
+## Notes
+The "exactly 1 request per second" half of the valid row is verified in task003 and task004.
+
+## Progress
+- **Completed:** –
+
+| # | Acceptance item | Red | Green |
+|---|---|---|---|
+| 1 | R9: capacity 0 or less refused | [ ] | [ ] |
+| 2 | R9: period 0 or less refused | [ ] | [ ] |
+| 3 | R9: missing strategy refused | [ ] | [ ] |
+| 4 | R9: capacity 1 / 1s accepted | [ ] | [ ] |
+| 5 | R4: missing key refused, not counted | [ ] | [ ] |
