@@ -7,7 +7,7 @@
 - **Status:** todo
 
 ## Goal
-Write a project `README.md` that explains how to build, run and try out the limiter, how to plug in a custom strategy, and what version 1 does not do.
+Expand the project `README.md` (a basic version exists since task001) and update its Status section, so it explains how to build, run and try out the limiter, how to plug in a custom strategy, and what version 1 does not do.
 
 ## Acceptance
 - Build/run/test commands (from the tech stack).
