@@ -2,9 +2,9 @@
 
 - **Spec:** [rate-limiter](../specs/rate-limiter.md)
 - **Tech stack:** [tech-stack.md](../tech-stack.md)
-- **Rules:** R3 Continuous refill, capped at capacity, R10 Replaceable, monotonic clock, R5 (time-based example)
+- **Rules:** R3 Continuous refill, capped at capacity, R10 Replaceable, monotonic clock, R5 Rejected requests consume nothing (moved from task003)
 - **Depends on:** task003
-- **Status:** todo
+- **Status:** done
 
 ## Goal
 Refill tokens continuously, in proportion to time elapsed on the injected clock (rate = capacity / period), never going above capacity.
@@ -28,14 +28,20 @@ Limit 10/min, so 1 token returns every 6s:
 - R9 valid row: capacity 1 / 1s allows exactly one request per second.
 
 ## Progress
-- **Completed:** –
+- **Completed:** 2027-01-01
 
 | # | Acceptance item | Red | Green |
 |---|---|---|---|
-| 1 | R3: 0 tokens + 6s → allowed | [ ] | [ ] |
-| 2 | R3: 0 tokens + 3s → rejected | [ ] | [ ] |
-| 3 | R3: 4 tokens + 10 min → capped at 10 | [ ] | [ ] |
-| 4 | R10: fake clock +6s → exactly one token | [ ] | [ ] |
-| 5 | R10: clock not moved → no refill | [ ] | [ ] |
-| 6 | R5: 50 rejections over 6s, next allowed | [ ] | [ ] |
-| 7 | R9: 1/1s allows exactly one per second | [ ] | [ ] |
+| 1 | R3: 0 tokens + 6s → allowed | [x] | [x] |
+| 2 | R3: 0 tokens + 3s → rejected | [x] | [x] |
+| 3 | R3: 4 tokens + 10 min → capped at 10 | [x] | [x] |
+| 4 | R10: fake clock +6s → exactly one token | [x] | [x] |
+| 5 | R10: clock not moved → no refill | [x] | [x] |
+| 6 | R5: 50 rejections over 6s, next allowed | [x] | [x] |
+| 7 | R9: 1/1s allows exactly one per second | [x] | [x] |
+| 8 | Extra (R3): exactly one interval gives exactly one token (1 per 21s, floating point) | [x] | [x] |
+
+## Notes (implementation)
+- All items share one mechanism (lazy refill), so their tests were written together. Items 1, 3, 4, 6 and 7 failed against the code without refill. Items 2 and 5 already passed, so their red was shown with deliberate bugs: `tokens > 0` failed item 2, and refilling from the absolute clock reading failed item 5. Making a rejection cost a token failed item 6.
+- Item 8 was added because a deliberate bug survived: computing the rate first (`elapsed * (capacity / period)`) passes every 10/min example, but with 1 per 21s it yields 0.9999999999999999 tokens after exactly 21s. The new test catches it.
+- Tokens are now a `double`; whole tokens are reported as `remaining` (rounded down).
